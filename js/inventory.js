@@ -276,10 +276,10 @@ function handleStockAdjustment(event) {
     : previousStock - quantity;
 
   if (!Number.isSafeInteger(newStock) || newStock < 0) {
-    Utils.showMessage(
-      "Insufficient stock. Stock cannot become negative.",
-      "error"
-    );
+   Utils.showMessage(
+  `Cannot decrease stock by ${quantity}. Only ${previousStock} units are available.`,
+  "error"
+);
     return;
   }
 
@@ -345,7 +345,10 @@ function handleStockAdjustment(event) {
     return;
   }
 
-  Utils.showMessage("Stock adjusted successfully!");
+  Utils.showMessage(
+  `Stock ${actionName} successfully! ${product.name} stock is now ${newStock}.`,
+  "success"
+);
 }
 
 
@@ -436,7 +439,10 @@ function handleThresholdUpdate(event) {
     return;
   }
 
-  Utils.showMessage("Low-stock threshold updated!");
+  Utils.showMessage(
+  `Low-stock threshold for ${product.name} updated to ${threshold}.`,
+  "success"
+);
 }
 
 

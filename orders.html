@@ -26,62 +26,60 @@
 
   <div class="app-layout">
 
- 
-<!-- Sidebar -->
-<aside class="sidebar">
+    <!-- Sidebar -->
+    <aside class="sidebar">
 
-  <div class="brand">
-    <div class="brand-icon">
-      <i data-lucide="boxes"></i>
-    </div>
-    <h2>StockFlow</h2>
-  </div>
-
-  <nav class="sidebar-menu">
-
-    <p class="menu-label">MAIN MENU</p>
-
-    <a href="index.html" class="nav-link">
-      <i data-lucide="layout-dashboard"></i>
-      <span>Dashboard</span>
-    </a>
-
-    <a href="products.html" class="nav-link">
-      <i data-lucide="package"></i>
-      <span>Products</span>
-    </a>
-
-    <a href="inventory.html" class="nav-link">
-      <i data-lucide="boxes"></i>
-      <span>Inventory</span>
-    </a>
-
-    <a href="orders.html" class="nav-link active">
-      <i data-lucide="shopping-cart"></i>
-      <span>Orders</span>
-    </a>
-
-    <p class="menu-label">MANAGEMENT</p>
-
-    <a href="activity.html" class="nav-link">
-      <i data-lucide="history"></i>
-      <span>Activity Log</span>
-    </a>
-
-  </nav>
-
-  <div class="sidebar-footer">
-    <div class="admin-profile">
-      <div class="avatar">A</div>
-      <div>
-        <h4>Admin User</h4>
-        <span>Administrator</span>
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="boxes"></i>
+        </div>
+        <h2>StockFlow</h2>
       </div>
-    </div>
-  </div>
 
-</aside>
+      <nav class="sidebar-menu">
 
+        <p class="menu-label">MAIN MENU</p>
+
+        <a href="index.html" class="nav-link">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="products.html" class="nav-link">
+          <i data-lucide="package"></i>
+          <span>Products</span>
+        </a>
+
+        <a href="inventory.html" class="nav-link">
+          <i data-lucide="boxes"></i>
+          <span>Inventory</span>
+        </a>
+
+        <a href="orders.html" class="nav-link active">
+          <i data-lucide="clipboard-list"></i>
+          <span>Orders</span>
+        </a>
+
+        <p class="menu-label">MANAGEMENT</p>
+
+        <a href="activity.html" class="nav-link">
+          <i data-lucide="history"></i>
+          <span>Activity Log</span>
+        </a>
+
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="avatar">A</div>
+          <div>
+            <h4>Admin User</h4>
+            <span>Administrator</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
 
     <!-- Main Content -->
     <main class="main-content">
@@ -96,31 +94,29 @@
           </p>
         </div>
 
-        <div class="topbar-actions">
+        <!-- Topbar Actions -->
+<div class="topbar-actions">
 
-          <!-- Dark Mode Toggle -->
-          <button
-            class="icon-button"
-            id="themeToggle"
-            aria-label="Toggle dark mode"
-            title="Toggle dark mode"
-          >
-            <i data-lucide="moon"></i>
-          </button>
+  <button
+    class="icon-button"
+    id="themeToggle"
+    aria-label="Toggle dark mode"
+    title="Toggle dark mode"
+  >
+    <i data-lucide="moon"></i>
+  </button>
 
-          <!-- Export CSV -->
-          <button class="btn btn-secondary" id="exportOrdersCSV">
-            <i data-lucide="download"></i>
-            Export CSV
-          </button>
+  <button class="btn order-export-btn" id="exportOrdersCSV">
+  <i data-lucide="download"></i>
+  <span>Export CSV</span>
+</button>
 
-          <!-- Create Order -->
-          <button class="btn btn-primary" id="openOrderModal">
-            <i data-lucide="plus"></i>
-            Create Order
-          </button>
+<button class="btn order-create-btn" id="openOrderModal">
+  <i data-lucide="plus"></i>
+  <span>New Order</span>
+</button>
 
-        </div>
+</div>
 
       </header>
 
@@ -132,7 +128,7 @@
 
           <article class="stat-card">
             <div class="stat-icon blue">
-              <i data-lucide="shopping-bag"></i>
+              <i data-lucide="package-check"></i>
             </div>
             <p>Total Orders</p>
             <h3 id="totalOrders">0</h3>
@@ -140,7 +136,7 @@
 
           <article class="stat-card">
             <div class="stat-icon orange">
-              <i data-lucide="clock"></i>
+              <i data-lucide="hourglass"></i>
             </div>
             <p>Pending</p>
             <h3 id="pendingOrders">0</h3>
@@ -148,7 +144,7 @@
 
           <article class="stat-card">
             <div class="stat-icon green">
-              <i data-lucide="check-circle"></i>
+              <i data-lucide="circle-check"></i>
             </div>
             <p>Completed</p>
             <h3 id="completedOrders">0</h3>
@@ -156,7 +152,7 @@
 
           <article class="stat-card">
             <div class="stat-icon red">
-              <i data-lucide="x-circle"></i>
+              <i data-lucide="circle-x"></i>
             </div>
             <p>Cancelled</p>
             <h3 id="cancelledOrders">0</h3>
@@ -181,7 +177,6 @@
 
             <div class="search-box">
               <i data-lucide="search"></i>
-
               <input
                 type="search"
                 id="orderSearch"
@@ -248,6 +243,7 @@
           type="button"
           class="modal-close"
           id="closeOrderModal"
+          aria-label="Close create order modal"
         >
           <i data-lucide="x"></i>
         </button>
@@ -258,7 +254,6 @@
 
         <div class="form-group">
           <label for="customerName">Customer Name *</label>
-
           <input
             type="text"
             id="customerName"
@@ -271,7 +266,6 @@
 
         <div class="form-group">
           <label for="customerEmail">Customer Email</label>
-
           <input
             type="email"
             id="customerEmail"
@@ -317,6 +311,7 @@
           </button>
 
           <button type="submit" class="btn btn-primary">
+            <i data-lucide="shopping-cart"></i>
             Create Order
           </button>
 
@@ -328,33 +323,32 @@
 
   </div>
 
-  <!-- Order Details Modal -->
-  <div class="modal-overlay" id="orderDetailsModal">
+  
+<!-- Order Details Modal -->
+<div class="modal-overlay" id="orderDetailsModal">
 
-    <div class="modal">
+  <div class="modal order-details-modal">
 
-      <div class="modal-header">
+    <div class="modal-header">
 
-        <div>
-          <h3>Order Details</h3>
-          <p class="text-muted" id="detailsOrderId"></p>
-        </div>
-
-        <button
-          type="button"
-          class="modal-close"
-          id="closeDetailsModal"
-        >
-          <i data-lucide="x"></i>
-        </button>
-
+      <div>
+        <h3>Order Details</h3>
+        <p class="text-muted" id="detailsOrderId"></p>
       </div>
 
-      <div id="orderDetailsContent"></div>
+      <button
+        type="button"
+        class="modal-close"
+        id="closeDetailsModal"
+        aria-label="Close order details"
+      >
+        <i data-lucide="x"></i>
+      </button>
 
     </div>
 
+    <div id="orderDetailsContent"></div>
+
   </div>
 
-</body>
-</html>
+</div>

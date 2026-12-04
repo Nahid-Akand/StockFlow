@@ -467,12 +467,25 @@ function recordProductActivity(description) {
 
 
 // Import products from CSV
+
+
 async function handleProductsCSVImport(event) {
   const file = event.target.files[0];
 
   if (!file) return;
 
   try {
+    // Validate file extension
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      Utils.showMessage(
+        "Please select a valid CSV file.",
+        "error"
+      );
+      return;
+    }
+
+    Utils.showMessage("Reading CSV file...", "info");
+
     const csvText = await file.text();
 
     if (!csvText.trim()) {
@@ -481,19 +494,21 @@ async function handleProductsCSVImport(event) {
     }
 
     const rows = parseCSV(csvText);
-   
 
     if (rows.length < 2) {
-      Utils.showMessage("No product data found in the CSV.", "error");
+      Utils.showMessage(
+        "No product data found in the CSV.",
+        "error"
+      );
       return;
     }
 
     const normalizeHeader = value =>
-  value
-    .replace(/^\uFEFF/, "")
-    .trim()
-    .toLowerCase()
-    .replace(/[\s_-]/g, "");
+      value
+        .replace(/^\uFEFF/, "")
+        .trim()
+        .toLowerCase()
+        .replace(/[\s_-]/g, "");
 
     const headers = rows[0].map(normalizeHeader);
 
@@ -519,17 +534,20 @@ async function handleProductsCSVImport(event) {
     }
 
     const columnIndex = {};
+
     headers.forEach((header, index) => {
       columnIndex[header] = index;
     });
 
     const products = Storage.getProducts();
+
     const existingSKUs = new Set(
       products.map(product => product.sku.toUpperCase())
     );
 
     const importedProducts = [];
     const importedSKUs = new Set();
+
     let skipped = 0;
 
     rows.slice(1).forEach(row => {
@@ -540,6 +558,7 @@ async function handleProductsCSVImport(event) {
       const category = row[columnIndex.category]?.trim();
       const price = Number(row[columnIndex.price]);
       const stock = Number(row[columnIndex.stock]);
+
       const lowStockThreshold =
         Number(row[columnIndex.lowstockthreshold]);
 
@@ -580,8 +599,8 @@ async function handleProductsCSVImport(event) {
 
     if (importedProducts.length === 0) {
       Utils.showMessage(
-        "No valid new products to import.",
-        "error"
+        "No valid new products to import. Check your CSV data.",
+        skipped > 0 ? "warning" : "error"
       );
       return;
     }
@@ -592,7 +611,10 @@ async function handleProductsCSVImport(event) {
     ];
 
     if (!Storage.saveProducts(updatedProducts)) {
-      Utils.showMessage("Unable to save imported products.", "error");
+      Utils.showMessage(
+        "Unable to save imported products.",
+        "error"
+      );
       return;
     }
 
@@ -603,12 +625,24 @@ async function handleProductsCSVImport(event) {
     renderProducts();
 
     Utils.showMessage(
-      `Imported ${importedProducts.length} products. Skipped ${skipped} rows.`
+      `${importedProducts.length} products imported successfully.`,
+      "success"
     );
+
+    if (skipped > 0) {
+      Utils.showMessage(
+        `${skipped} rows were skipped because of invalid data or duplicate SKUs.`,
+        "warning"
+      );
+    }
 
   } catch (error) {
     console.error("CSV import error:", error);
-    Utils.showMessage("Unable to read the CSV file.", "error");
+
+    Utils.showMessage(
+      "Unable to read the CSV file. Please check its format.",
+      "error"
+    );
   } finally {
     event.target.value = "";
   }

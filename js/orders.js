@@ -104,31 +104,35 @@ function renderOrders() {
         </td>
         <td>
           <div class="order-actions">
-            <button
-              class="order-action-btn"
-              data-action="details"
-              data-id="${orderEscape(order.id)}"
-              title="View details"
-            >
-              <i data-lucide="eye"></i>
-            </button>
 
-            ${
-              order.status !== "Cancelled" &&
-              order.status !== "Completed"
-                ? `
-                  <button
-                    class="order-action-btn"
-                    data-action="cancel"
-                    data-id="${orderEscape(order.id)}"
-                    title="Cancel order"
-                  >
-                    <i data-lucide="x-circle"></i>
-                  </button>
-                `
-                : ""
-            }
-          </div>
+  <button
+    class="order-action-btn view-btn"
+    data-action="details"
+    data-id="${orderEscape(order.id)}"
+    title="View order details"
+    aria-label="View order details"
+  >
+    <i data-lucide="eye"></i>
+  </button>
+
+  ${
+    order.status !== "Cancelled" &&
+    order.status !== "Completed"
+      ? `
+        <button
+          class="order-action-btn cancel-btn"
+          data-action="cancel"
+          data-id="${orderEscape(order.id)}"
+          title="Cancel order"
+          aria-label="Cancel order"
+        >
+          <i data-lucide="ban"></i>
+        </button>
+      `
+      : ""
+  }
+
+</div>
         </td>
       </tr>
     `;
@@ -433,10 +437,6 @@ function handleCreateOrder(event) {
   Utils.showMessage("Order created successfully!", "success");
 }
 
-// ------------------------------
-// ORDER DETAILS
-// ------------------------------
-
 
 function showOrderDetails(orderId) {
   const order = Storage.getOrders().find(
@@ -445,8 +445,7 @@ function showOrderDetails(orderId) {
 
   if (!order) return;
 
-  document.getElementById("detailsOrderId").textContent =
-    order.id;
+  document.getElementById("detailsOrderId").textContent = order.id;
 
   const itemsHTML = order.items.map((item) => `
     <tr>
@@ -467,13 +466,24 @@ function showOrderDetails(orderId) {
     ? ["Processing", "Completed"]
     : ["Completed"];
 
+  const statusIcons = {
+    Pending: "clock",
+    Processing: "refresh-cw",
+    Completed: "check-circle",
+    Cancelled: "ban",
+  };
+
   document.getElementById("orderDetailsContent").innerHTML = `
     <div class="order-details-layout">
 
+      <!-- Status Overview -->
       <div class="order-details-status">
-        <div>
-          <span class="detail-label">CURRENT STATUS</span>
+
+        <div class="order-status-overview">
+          <span class="detail-label">ORDER STATUS</span>
+
           <div class="status-badge ${getOrderStatusClass(order.status)}">
+            <i data-lucide="${statusIcons[order.status] || "info"}"></i>
             ${orderEscape(order.status)}
           </div>
         </div>
@@ -482,15 +492,19 @@ function showOrderDetails(orderId) {
           <span class="detail-label">ORDER DATE</span>
           <strong>${Utils.formatDate(order.createdAt)}</strong>
         </div>
+
       </div>
 
+      <!-- Customer Information -->
       <div class="order-info-card">
+
         <h4>
           <i data-lucide="user-round"></i>
           Customer Information
         </h4>
 
         <div class="order-info-grid">
+
           <div>
             <span class="detail-label">CUSTOMER NAME</span>
             <strong>${orderEscape(order.customerName)}</strong>
@@ -500,17 +514,23 @@ function showOrderDetails(orderId) {
             <span class="detail-label">EMAIL ADDRESS</span>
             <strong>${orderEscape(order.customerEmail || "Not provided")}</strong>
           </div>
+
         </div>
+
       </div>
 
+      <!-- Products -->
       <div class="order-info-card">
+
         <h4>
           <i data-lucide="package"></i>
           Ordered Products
         </h4>
 
         <div class="table-responsive">
+
           <table class="order-detail-items">
+
             <thead>
               <tr>
                 <th>Product</th>
@@ -520,37 +540,50 @@ function showOrderDetails(orderId) {
               </tr>
             </thead>
 
-            <tbody>${itemsHTML}</tbody>
+            <tbody>
+              ${itemsHTML}
+            </tbody>
+
           </table>
+
         </div>
 
         <div class="order-details-total">
           <span>Total Amount</span>
           <strong>${orderCurrency(order.totalAmount)}</strong>
         </div>
+
       </div>
 
       ${
         canUpdate
           ? `
+            <!-- Update Status -->
             <div class="order-status-card">
-              <h4>
-                <i data-lucide="refresh-cw"></i>
-                Update Order Status
-              </h4>
 
-              <p class="text-muted">
-                Select the next status for this order.
-              </p>
+              <div class="order-status-heading">
+                <div class="order-status-icon">
+                  <i data-lucide="refresh-cw"></i>
+                </div>
+
+                <div>
+                  <h4>Update Order Status</h4>
+                  <p>Move this order to its next stage.</p>
+                </div>
+              </div>
+
+              <label for="detailStatus">New Order Status</label>
 
               <select id="detailStatus" class="form-control">
+
                 <option value="${orderEscape(order.status)}" selected>
-                  ${orderEscape(order.status)}
+                  ${orderEscape(order.status)} (Current)
                 </option>
 
                 ${nextStatuses.map(status => `
                   <option value="${status}">${status}</option>
                 `).join("")}
+
               </select>
 
               <button
@@ -560,15 +593,19 @@ function showOrderDetails(orderId) {
                 data-id="${orderEscape(order.id)}"
               >
                 <i data-lucide="save"></i>
-                Save Status
+                Save Changes
               </button>
+
             </div>
           `
           : `
             <div class="order-status-notice">
               <i data-lucide="info"></i>
-              This order is ${orderEscape(order.status.toLowerCase())}.
-              Its status can no longer be changed.
+
+              <span>
+                This order is ${orderEscape(order.status.toLowerCase())}.
+                Its status can no longer be changed.
+              </span>
             </div>
           `
       }
@@ -577,11 +614,67 @@ function showOrderDetails(orderId) {
   `;
 
   document.getElementById("orderDetailsModal").classList.add("show");
+  console.log("Order details HTML:", document.getElementById("orderDetailsContent").innerHTML);
+console.log("Modal found:", document.getElementById("orderDetailsModal"));
 
   if (window.lucide) {
     lucide.createIcons();
   }
 }
+
+
+
+function bindOrderEvents() {
+
+  // View order details and cancel order
+  document.getElementById("ordersTableBody")
+    .addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+
+      const { action, id } = button.dataset;
+
+      if (action === "details") showOrderDetails(id);
+      if (action === "cancel") cancelOrder(id);
+    });
+
+  // Search orders while typing
+  document.getElementById("orderSearch")
+    .addEventListener("input", renderOrders);
+
+  // Filter orders by status
+  document.getElementById("orderStatusFilter")
+    .addEventListener("change", renderOrders);
+
+  // Keep your existing close-modal and save-status listeners below.
+}
+
+  // Close order details modal
+  document.getElementById("closeDetailsModal")
+    .addEventListener("click", () => {
+      document.getElementById("orderDetailsModal").classList.remove("show");
+    });
+
+  // Close modal when clicking outside
+  document.getElementById("orderDetailsModal")
+    .addEventListener("click", (event) => {
+      if (event.target.id === "orderDetailsModal") {
+        event.currentTarget.classList.remove("show");
+      }
+    });
+
+  // Save order status
+  document.getElementById("orderDetailsContent")
+    .addEventListener("click", (event) => {
+      const saveButton = event.target.closest("#saveOrderStatus");
+      if (!saveButton) return;
+
+      const orderId = saveButton.dataset.id;
+      const newStatus = document.getElementById("detailStatus").value;
+
+      updateOrderStatus(orderId, newStatus);
+    });
+
 
 
 // ------------------------------
@@ -784,87 +877,6 @@ function cancelOrder(orderId) {
 // ------------------------------
 // EVENT LISTENERS
 // ------------------------------
-
-function bindOrderEvents() {
-  document.getElementById("openOrderModal")
-    .addEventListener("click", openOrderModal);
-
-  document.getElementById("closeOrderModal")
-    .addEventListener("click", closeOrderModal);
-
-  document.getElementById("cancelOrderModal")
-    .addEventListener("click", closeOrderModal);
-    document
-  .getElementById("exportOrdersCSV")
-  .addEventListener("click", exportOrdersCSV);
-
-  document.getElementById("closeDetailsModal")
-    .addEventListener("click", () => {
-      document.getElementById("orderDetailsModal")
-        .classList.remove("show");
-    });
-
-  document.getElementById("addOrderItem")
-    .addEventListener("click", addOrderItemRow);
-
-  document.getElementById("orderForm")
-    .addEventListener("submit", handleCreateOrder);
-
-  document.getElementById("orderSearch")
-    .addEventListener("input", renderOrders);
-
-  document.getElementById("orderStatusFilter")
-    .addEventListener("change", renderOrders);
-
-  document.getElementById("orderItemsContainer")
-    .addEventListener("input", updateOrderTotal);
-
-  document.getElementById("orderItemsContainer")
-    .addEventListener("change", updateOrderTotal);
-
-  document.getElementById("orderItemsContainer")
-    .addEventListener("click", (event) => {
-      const removeButton = event.target.closest(".remove-order-item");
-
-      if (!removeButton) return;
-
-      removeButton.closest(".order-item-row").remove();
-      updateOrderTotal();
-    });
-
-  document.getElementById("ordersTableBody")
-    .addEventListener("click", (event) => {
-      const button = event.target.closest("[data-action]");
-
-      if (!button) return;
-
-      const { action, id } = button.dataset;
-
-      if (action === "details") showOrderDetails(id);
-      if (action === "cancel") cancelOrder(id);
-    });
-
-  document.getElementById("orderDetailsContent")
-  .addEventListener("click", (event) => {
-    const saveButton = event.target.closest("#saveOrderStatus");
-
-    if (!saveButton) return;
-
-    const orderId = saveButton.dataset.id;
-    const newStatus = document.getElementById("detailStatus").value;
-
-    updateOrderStatus(orderId, newStatus);
-  });
-
-  // Close modals when clicking outside their content.
- ["orderModal", "orderDetailsModal"].forEach((modalId) => {
-  document.getElementById(modalId).addEventListener("click", (event) => {
-    if (event.target.id === modalId) {
-      event.currentTarget.classList.remove("show");
-    }
-  });
-});
-}
 
 
 
