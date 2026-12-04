@@ -161,6 +161,99 @@ function closeOrderModal() {
   document.getElementById("orderModal").classList.remove("show");
 }
 
+
+
+function createOrder(event) {
+  event.preventDefault();
+
+  const customerName = document.getElementById("customerName").value.trim();
+  const customerEmail = document.getElementById("customerEmail").value.trim();
+
+  if (!customerName) {
+    Utils.showMessage("Please enter customer name.", "error");
+    return;
+  }
+
+  const rows = document.querySelectorAll(".order-item-row");
+  const items = [];
+
+  for (const row of rows) {
+    const productSelect = row.querySelector(".order-product");
+    const quantityInput = row.querySelector(".order-quantity");
+
+    const productId = productSelect.value;
+    const quantity = Number(quantityInput.value);
+
+    const product = Storage.getProducts().find(
+      (item) => item.id === productId
+    );
+
+    if (!product || !Number.isInteger(quantity) || quantity < 1) {
+      Utils.showMessage("Please select valid products and quantities.", "error");
+      return;
+    }
+
+    if (quantity > Number(product.stock)) {
+      Utils.showMessage(`Not enough stock for ${product.name}.`, "error");
+      return;
+    }
+
+    items.push({
+      productId: product.id,
+      productName: product.name,
+      quantity,
+      price: Number(product.price),
+      subtotal: Number(product.price) * quantity
+    });
+  }
+
+  if (!items.length) {
+    Utils.showMessage("Please add at least one product.", "error");
+    return;
+  }
+
+  const totalAmount = items.reduce(
+    (sum, item) => sum + item.subtotal,
+    0
+  );
+
+  const order = {
+    id: `ORD-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    customerName,
+    customerEmail,
+    items,
+    totalAmount,
+    status: "Pending",
+    createdAt: new Date().toISOString()
+  };
+
+  // Deduct product stock
+  const products = Storage.getProducts();
+
+  items.forEach((item) => {
+    const product = products.find(
+      (product) => product.id === item.productId
+    );
+
+    product.stock = Number(product.stock) - item.quantity;
+  });
+
+  Storage.saveProducts(products);
+
+  // Save order
+  const orders = Storage.getOrders();
+  orders.push(order);
+  Storage.saveOrders(orders);
+
+  renderOrders();
+  closeOrderModal();
+
+  Utils.showMessage("Order created successfully!", "success");
+}
+
+
+
+
 // ------------------------------
 // ADD PRODUCT ROW
 // ------------------------------
@@ -624,6 +717,7 @@ console.log("Modal found:", document.getElementById("orderDetailsModal"));
 
 
 
+
 function bindOrderEvents() {
 
   // View order details and cancel order
@@ -638,24 +732,61 @@ function bindOrderEvents() {
       if (action === "cancel") cancelOrder(id);
     });
 
-  // Search orders while typing
+  // Search orders
   document.getElementById("orderSearch")
     .addEventListener("input", renderOrders);
 
-  // Filter orders by status
+  // Filter orders
   document.getElementById("orderStatusFilter")
     .addEventListener("change", renderOrders);
 
-  // Keep your existing close-modal and save-status listeners below.
-}
+  // Export CSV
+  document.getElementById("exportOrdersCSV")
+    .addEventListener("click", exportOrdersCSV);
+
+  // Open and close create order modal
+  document.getElementById("openOrderModal")
+    .addEventListener("click", openOrderModal);
+
+  document.getElementById("closeOrderModal")
+    .addEventListener("click", closeOrderModal);
+
+  document.getElementById("cancelOrderModal")
+    .addEventListener("click", closeOrderModal);
+
+  // Create order
+  document.getElementById("orderForm")
+    .addEventListener("submit", createOrder);
+
+  // Update total when product or quantity changes
+  document.getElementById("orderItemsContainer")
+    .addEventListener("change", updateOrderTotal);
+
+  document.getElementById("orderItemsContainer")
+    .addEventListener("input", updateOrderTotal);
+
+  // Add product row
+  document.getElementById("addOrderItem")
+    .addEventListener("click", addOrderItemRow);
+
+  // Remove product row
+  document.getElementById("orderItemsContainer")
+    .addEventListener("click", (event) => {
+      const removeButton = event.target.closest(".remove-order-item");
+      if (!removeButton) return;
+
+      removeButton.closest(".order-item-row").remove();
+      updateOrderTotal();
+    });
 
   // Close order details modal
   document.getElementById("closeDetailsModal")
     .addEventListener("click", () => {
-      document.getElementById("orderDetailsModal").classList.remove("show");
+      document.getElementById("orderDetailsModal")
+        .classList.remove("show");
     });
 
-  // Close modal when clicking outside
+  // Close details modal by clicking outside
   document.getElementById("orderDetailsModal")
     .addEventListener("click", (event) => {
       if (event.target.id === "orderDetailsModal") {
@@ -674,6 +805,7 @@ function bindOrderEvents() {
 
       updateOrderStatus(orderId, newStatus);
     });
+}
 
 
 

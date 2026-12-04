@@ -61,10 +61,29 @@ function escapeDashboardText(value) {
   })[char]);
 }
 
+
+// Update dashboard statistic values
+function setDashboardValue(id, value) {
+  const element = document.getElementById(id);
+
+  if (!element) return;
+
+  element.textContent = value;
+}
+
+
+
 // Dashboard statistics and sections
 function renderDashboard() {
   const products = Storage.getProducts();
   const orders = Storage.getOrders();
+
+
+console.log("Products:", products);
+console.log("Orders:", orders);
+console.log("Recent Orders element:", document.getElementById("recentOrders"));
+console.log("Top Products element:", document.getElementById("topProducts"));
+
 
   const totalProducts = products.length;
   const totalOrders = orders.length;
@@ -143,6 +162,7 @@ function renderRecentOrders(orders) {
 }
 
 // Top Selling Products
+
 function renderTopProducts(orders, products) {
   const container = document.getElementById("topProducts");
 
@@ -150,9 +170,9 @@ function renderTopProducts(orders, products) {
 
   const productSales = {};
 
-  // Count quantities from completed orders only.
+  // Count all non-cancelled orders
   orders
-    .filter(order => order.status === "Completed")
+    .filter(order => order.status !== "Cancelled")
     .forEach(order => {
       (order.items || []).forEach(item => {
         const productId = item.productId;
@@ -167,14 +187,16 @@ function renderTopProducts(orders, products) {
 
   const topProducts = Object.entries(productSales)
     .map(([productId, quantity]) => {
-      const product = products.find(item => item.id === productId);
+      const product = products.find(
+        item => item.id === productId
+      );
 
       if (!product) return null;
 
       return {
         name: product.name,
         sku: product.sku,
-        quantity,
+        quantity
       };
     })
     .filter(Boolean)
@@ -183,7 +205,7 @@ function renderTopProducts(orders, products) {
 
   if (!topProducts.length) {
     container.innerHTML = `
-      <p class="empty-state">No completed product sales yet.</p>
+      <p class="empty-state">No product sales yet.</p>
     `;
     return;
   }
@@ -204,12 +226,4 @@ function renderTopProducts(orders, products) {
       </strong>
     </div>
   `).join("");
-}
-
-function setDashboardValue(id, value) {
-  const element = document.getElementById(id);
-
-  if (element) {
-    element.textContent = value;
-  }
 }
