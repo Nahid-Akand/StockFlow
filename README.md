@@ -40,19 +40,19 @@ StockFlow is a responsive Inventory and Order Management System designed for a f
 ## Screenshots
 
 ### Dashboard
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](screenshots/dashboard%202026-12-04%20at%207.00.15 PM.png)
 
 ### Products
-![Products](screenshots/products.png)
+![Products](screenshots/products%202026-12-04%20at%207.00.20 PM.png)
 
 ### Inventory
-![Inventory](screenshots/inventory.png)
+![Inventory](screenshots/inventory%202026-12-04%20at%207.00.23 PM.png)
 
 ### Orders
-![Orders](screenshots/orders.png)
+![Orders](screenshots/orders%202026-12-04%20at%207.00.26 PM.png)
 
 ### Activity Log
-![Activity Log](screenshots/activity.png)
+![Activity Log](screenshots/orders%202026-12-04%20at%207.00.29 PM.png)
 
 
 
