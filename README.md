@@ -1,71 +1,78 @@
 # StockFlow – Inventory & Order Management System
 
-StockFlow is a responsive Inventory and Order Management System designed for a fictional e-commerce business. It helps administrators manage products, monitor stock levels, process customer orders, and track daily activities through a simple dashboard.
+StockFlow is a responsive, browser-based Inventory and Order Management System built for a fictional e-commerce business. It helps administrators manage products, monitor stock, process customer orders, and track business activities through a dashboard.
+
+## Live Demo
+
+[View StockFlow Live](https://nahid-akand.github.io/StockFlow/)
 
 ## Features
 
 ### Dashboard
-- Overview of total products, orders, and inventory.
-- Order status summaries.
-- Revenue tracking based on completed orders.
+- Overview of total products, orders, revenue, and low-stock products.
+- Recent orders.
+- Top-selling products based on completed orders.
 
 ### Product Management
 - Add, edit, and delete products.
-- Search and organize products.
+- Search and filter products.
+- Sort products by price and stock.
+- Validate product information and unique SKUs.
 - Import and export products using CSV files.
 
 ### Inventory Management
 - Increase and decrease product stock.
 - Set low-stock thresholds.
-- View stock history.
-- Monitor low-stock products.
+- Monitor low-stock and out-of-stock products.
+- View stock adjustment history.
+- Prevent negative stock quantities.
 
 ### Order Management
-- Create and manage customer orders.
-- Automatically deduct stock when an order is created.
-- Update order statuses.
-- Cancel pending orders and restore stock.
+- Create customer orders with multiple products.
+- Automatically deduct stock when orders are created.
+- Prevent orders when available stock is insufficient.
+- Search and filter orders.
 - View detailed order information.
+- Update order statuses.
+- Cancel eligible orders and restore stock.
 
 ### Activity Log
 - Track product activities.
 - Monitor inventory adjustments.
-- Record order creation, updates, and cancellations.
+- Record order creation, status changes, and cancellations.
 
 ### Additional Features
 - Light and dark themes.
 - Responsive multipage layout.
 - LocalStorage-based data persistence.
+- CSV product import and export.
 
 ## Screenshots
 
 ### Dashboard
-![Dashboard](screenshots/dashboard%202026-12-04%20at%207.00.15 PM.png)
+![StockFlow Dashboard](screenshots/dashboard%202026-12-04%20at%207.00.15 PM.png)
 
 ### Products
-![Products](screenshots/products%202026-12-04%20at%207.00.20 PM.png)
+![Product Management](screenshots/products%202026-12-04%20at%207.00.20 PM.png)
 
 ### Inventory
-![Inventory](screenshots/inventory%202026-12-04%20at%207.00.23 PM.png)
+![Inventory Management](screenshots/inventory%202026-12-04%20at%207.00.23 PM.png)
 
 ### Orders
-![Orders](screenshots/orders%202026-12-04%20at%207.00.26 PM.png)
+![Order Management](screenshots/orders%202026-12-04%20at%207.00.26 PM.png)
 
 ### Activity Log
 ![Activity Log](screenshots/orders%202026-12-04%20at%207.00.29 PM.png)
-
-
-
-
 
 ## Technologies Used
 
 - HTML5
 - CSS3
-- JavaScript (Vanilla JavaScript)
+- Vanilla JavaScript (ES6+)
 - Browser LocalStorage
 - CSV Import and Export
 - Lucide Icons
+- Git and GitHub
 
 ## Project Structure
 
@@ -80,33 +87,48 @@ StockFlow/
 │   ├── style.css
 │   ├── components.css
 │   └── responsive.css
-└── js/
-    ├── storage.js
-    ├── utils.js
-    ├── app.js
-    ├── products.js
-    ├── inventory.js
-    ├── orders.js
-    └── activity.js
+├── js/
+│   ├── storage.js
+│   ├── utils.js
+│   ├── app.js
+│   ├── products.js
+│   ├── inventory.js
+│   ├── orders.js
+│   └── activity.js
+├── screenshots/
+├── README.md
+├── AI_USAGE.md
+└── .gitignore
 ```
 
 ## Getting Started
 
+### Requirements
+- A modern web browser.
+- Visual Studio Code.
+- Live Server extension.
+
+### Installation
+
 1. Clone the repository:
 
-   ```bash
-   git clone YOUR_GITHUB_REPOSITORY_URL
-   ```
+```bash
+git clone https://github.com/Nahid-Akand/StockFlow.git
+```
 
-2. Open the project folder in VS Code.
+2. Open the project folder in Visual Studio Code.
 
-3. Run `index.html` using the Live Server extension.
+3. Install the Live Server extension if you haven't already.
 
-4. Explore the dashboard and manage products, inventory, and orders.
+4. Right-click `index.html` and select **Open with Live Server**.
+
+5. Open the local URL provided by Live Server.
 
 ## Data Storage
 
-StockFlow uses browser LocalStorage to save application data. Data is stored locally in the browser and is not synchronized between different devices or browsers.
+StockFlow uses browser LocalStorage to save products, orders, activities, and inventory history.
+
+Data is stored locally in the browser. It is not synchronized between different browsers or devices.
 
 ## Future Improvements
 
@@ -119,9 +141,9 @@ StockFlow uses browser LocalStorage to save application data. Data is stored loc
 
 **Nahid Akand**
 
-- GitHub: https://github.com/Nahid-Akand
-- Portfolio: https://nahid-portfolio-xi.vercel.app/
+- GitHub: [Nahid-Akand](https://github.com/Nahid-Akand)
+- Portfolio: [nahid-portfolio-xi.vercel.app](https://nahid-portfolio-xi.vercel.app/)
 
 ---
 
-*StockFlow is a learning project built to demonstrate frontend development, CRUD operations, inventory management, and order processing.*
+*StockFlow is a learning project demonstrating frontend development, CRUD operations, inventory management, and order processing.*
