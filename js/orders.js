@@ -40,14 +40,7 @@ function renderOrders() {
   const orders = Storage.getOrders();
 
 
-  console.table(
-  orders.map((order) => ({
-    customer: order.customerName,
-    status: order.status
-  }))
-);
-
-  console.log("Saved orders:", orders);
+ 
 
   document.getElementById("totalOrders").textContent = orders.length;
   document.getElementById("pendingOrders").textContent =
@@ -444,6 +437,7 @@ function handleCreateOrder(event) {
 // ORDER DETAILS
 // ------------------------------
 
+
 function showOrderDetails(orderId) {
   const order = Storage.getOrders().find(
     (item) => item.id === orderId
@@ -451,88 +445,144 @@ function showOrderDetails(orderId) {
 
   if (!order) return;
 
-  document.getElementById("detailsOrderId").textContent = order.id;
+  document.getElementById("detailsOrderId").textContent =
+    order.id;
 
   const itemsHTML = order.items.map((item) => `
     <tr>
-      <td>${orderEscape(item.productName || item.productId)}</td>
+      <td>
+        <strong>${orderEscape(item.productName || item.productId)}</strong>
+      </td>
       <td>${Number(item.quantity)}</td>
       <td>${orderCurrency(item.price)}</td>
-      <td>${orderCurrency(item.price * item.quantity)}</td>
+      <td><strong>${orderCurrency(item.price * item.quantity)}</strong></td>
     </tr>
   `).join("");
 
+  const canUpdate =
+    order.status === "Pending" ||
+    order.status === "Processing";
+
+  const nextStatuses = order.status === "Pending"
+    ? ["Processing", "Completed"]
+    : ["Completed"];
+
   document.getElementById("orderDetailsContent").innerHTML = `
-    <div class="order-detail-list">
-      <div class="order-detail-row">
-        <strong>Customer</strong>
-        <span>${orderEscape(order.customerName)}</span>
+    <div class="order-details-layout">
+
+      <div class="order-details-status">
+        <div>
+          <span class="detail-label">CURRENT STATUS</span>
+          <div class="status-badge ${getOrderStatusClass(order.status)}">
+            ${orderEscape(order.status)}
+          </div>
+        </div>
+
+        <div class="order-date-info">
+          <span class="detail-label">ORDER DATE</span>
+          <strong>${Utils.formatDate(order.createdAt)}</strong>
+        </div>
       </div>
 
-      <div class="order-detail-row">
-        <strong>Email</strong>
-        <span>${orderEscape(order.customerEmail || "Not provided")}</span>
-      </div>
+      <div class="order-info-card">
+        <h4>
+          <i data-lucide="user-round"></i>
+          Customer Information
+        </h4>
 
-      <div class="order-detail-row">
-        <strong>Order Date</strong>
-        <span>${Utils.formatDate(order.createdAt)}</span>
-      </div>
-
-      <div class="order-detail-row">
-        <strong>Status</strong>
-        <span class="status-badge ${getOrderStatusClass(order.status)}">
-          ${orderEscape(order.status)}
-        </span>
-      </div>
-    </div>
-
-    <h4>Products</h4>
-
-    <table class="order-detail-items">
-      <thead>
-        <tr>
-          <th>Product</th>
-          <th>Qty</th>
-          <th>Price</th>
-          <th>Subtotal</th>
-        </tr>
-      </thead>
-      <tbody>${itemsHTML}</tbody>
-    </table>
-
-    <div class="order-total">
-      <strong>Total</strong>
-      <strong>${orderCurrency(order.totalAmount)}</strong>
-    </div>
-
-    ${
-      order.status === "Pending" || order.status === "Processing"
-        ? `
-          <div class="form-group">
-            <label for="detailStatus">Update Status</label>
-            <select id="detailStatus" class="form-control">
-              <option value="Pending" ${order.status === "Pending" ? "selected" : ""}>Pending</option>
-              <option value="Processing" ${order.status === "Processing" ? "selected" : ""}>Processing</option>
-              <option value="Completed">Completed</option>
-            </select>
+        <div class="order-info-grid">
+          <div>
+            <span class="detail-label">CUSTOMER NAME</span>
+            <strong>${orderEscape(order.customerName)}</strong>
           </div>
 
-          <button
-            type="button"
-            class="btn btn-primary"
-            id="saveOrderStatus"
-            data-id="${orderEscape(order.id)}"
-          >
-            Save Status
-          </button>
-        `
-        : ""
-    }
+          <div>
+            <span class="detail-label">EMAIL ADDRESS</span>
+            <strong>${orderEscape(order.customerEmail || "Not provided")}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-info-card">
+        <h4>
+          <i data-lucide="package"></i>
+          Ordered Products
+        </h4>
+
+        <div class="table-responsive">
+          <table class="order-detail-items">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+
+            <tbody>${itemsHTML}</tbody>
+          </table>
+        </div>
+
+        <div class="order-details-total">
+          <span>Total Amount</span>
+          <strong>${orderCurrency(order.totalAmount)}</strong>
+        </div>
+      </div>
+
+      ${
+        canUpdate
+          ? `
+            <div class="order-status-card">
+              <h4>
+                <i data-lucide="refresh-cw"></i>
+                Update Order Status
+              </h4>
+
+              <p class="text-muted">
+                Select the next status for this order.
+              </p>
+
+              <select id="detailStatus" class="form-control">
+                <option value="${orderEscape(order.status)}" selected>
+                  ${orderEscape(order.status)}
+                </option>
+
+                ${nextStatuses.map(status => `
+                  <option value="${status}">${status}</option>
+                `).join("")}
+              </select>
+
+              <button
+                type="button"
+                class="btn btn-primary order-save-status"
+                id="saveOrderStatus"
+                data-id="${orderEscape(order.id)}"
+              >
+                <i data-lucide="save"></i>
+                Save Status
+              </button>
+            </div>
+          `
+          : `
+            <div class="order-status-notice">
+              <i data-lucide="info"></i>
+              This order is ${orderEscape(order.status.toLowerCase())}.
+              Its status can no longer be changed.
+            </div>
+          `
+      }
+
+    </div>
   `;
 
   document.getElementById("orderDetailsModal").classList.add("show");
+
+  if (window.lucide) {
+    lucide.createIcons();
+  }
 }
+
 
 // ------------------------------
 // UPDATE STATUS
@@ -795,23 +845,25 @@ function bindOrderEvents() {
     });
 
   document.getElementById("orderDetailsContent")
-    .addEventListener("click", (event) => {
-      if (event.target.id !== "saveOrderStatus") return;
+  .addEventListener("click", (event) => {
+    const saveButton = event.target.closest("#saveOrderStatus");
 
-      const orderId = event.target.dataset.id;
-      const newStatus = document.getElementById("detailStatus").value;
+    if (!saveButton) return;
 
-      updateOrderStatus(orderId, newStatus);
-    });
+    const orderId = saveButton.dataset.id;
+    const newStatus = document.getElementById("detailStatus").value;
+
+    updateOrderStatus(orderId, newStatus);
+  });
 
   // Close modals when clicking outside their content.
-  ["orderModal", "orderDetailsModal"].forEach((modalId) => {
-    document.getElementById(modalId).addEventListener("click", (event) => {
-      if (event.target.id === modalId) {
-        event.currentTarget.classList.remove("active");
-      }
-    });
+ ["orderModal", "orderDetailsModal"].forEach((modalId) => {
+  document.getElementById(modalId).addEventListener("click", (event) => {
+    if (event.target.id === modalId) {
+      event.currentTarget.classList.remove("show");
+    }
   });
+});
 }
 
 

@@ -183,7 +183,7 @@ function renderInventory() {
               data-id="${inventoryEscape(product.id)}"
               title="Adjust Stock"
               aria-label="Adjust stock">
-              <i data-lucide="plus-minus"></i>
+             <i data-lucide="plus"></i>
             </button>
 
             <button
@@ -356,7 +356,7 @@ function openThresholdModal(id) {
 
   if (!product) return;
 
-  document.getElementById("thresholdProductId").value = id;
+document.getElementById("thresholdProductId").value = id;
 
   document.getElementById("thresholdProductName").textContent =
     product.name;

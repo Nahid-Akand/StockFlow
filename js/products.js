@@ -481,9 +481,7 @@ async function handleProductsCSVImport(event) {
     }
 
     const rows = parseCSV(csvText);
-    console.log("CSV first row:", rows[0]);
-console.log("CSV headers:", rows[0].map(value => value.trim()));
-console.log("CSV preview:", JSON.stringify(csvText.slice(0, 200)));
+   
 
     if (rows.length < 2) {
       Utils.showMessage("No product data found in the CSV.", "error");
