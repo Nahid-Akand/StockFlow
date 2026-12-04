@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="StockFlow Inventory and Order Management System">
+
+  <title>StockFlow | Dashboard</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- JavaScript -->
+  <script src="js/storage.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+
+<body>
+
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="boxes"></i>
+        </div>
+        <h2>StockFlow</h2>
+      </div>
+
+      <nav class="sidebar-menu">
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <a href="index.html" class="nav-link active">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="products.html" class="nav-link">
+          <i data-lucide="package"></i>
+          <span>Products</span>
+        </a>
+
+        <a href="inventory.html" class="nav-link">
+          <i data-lucide="boxes"></i>
+          <span>Inventory</span>
+        </a>
+
+        <a href="orders.html" class="nav-link">
+          <i data-lucide="shopping-cart"></i>
+          <span>Orders</span>
+        </a>
+
+        <p class="menu-label">MANAGEMENT</p>
+
+        <a href="activity.html" class="nav-link">
+          <i data-lucide="history"></i>
+          <span>Activity Log</span>
+        </a>
+
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="avatar">A</div>
+          <div>
+            <h4>Admin User</h4>
+            <span>Administrator</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Topbar -->
+      <header class="topbar">
+
+        <div>
+          <h1>Dashboard</h1>
+          <p>Welcome back! Here's what's happening today.</p>
+        </div>
+
+        <div class="topbar-actions">
+
+          <button
+            class="icon-button"
+            id="themeToggle"
+            aria-label="Toggle dark mode"
+            title="Toggle dark mode"
+          >
+            <i data-lucide="moon"></i>
+          </button>
+
+        </div>
+
+      </header>
+
+      <!-- Dashboard Content -->
+      <section class="dashboard-content">
+
+        <!-- Page Heading -->
+        <div class="page-heading">
+          <div>
+            <h2>Overview</h2>
+            <p>Monitor your business performance.</p>
+          </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+
+          <!-- Total Products -->
+          <div class="stat-card">
+            <div class="stat-icon blue">
+              <i data-lucide="package"></i>
+            </div>
+
+            <p>Total Products</p>
+            <h3 id="totalProducts">0</h3>
+            <span>Products in catalog</span>
+          </div>
+
+          <!-- Total Orders -->
+          <div class="stat-card">
+            <div class="stat-icon purple">
+              <i data-lucide="shopping-cart"></i>
+            </div>
+
+            <p>Total Orders</p>
+            <h3 id="totalOrders">0</h3>
+            <span>Orders received</span>
+          </div>
+
+          <!-- Total Revenue -->
+          <div class="stat-card">
+            <div class="stat-icon green">
+              <i data-lucide="wallet"></i>
+            </div>
+
+            <p>Total Revenue</p>
+            <h3 id="totalRevenue">৳0</h3>
+            <span>From completed orders</span>
+          </div>
+
+          <!-- Low Stock -->
+          <div class="stat-card">
+            <div class="stat-icon orange">
+              <i data-lucide="alert-triangle"></i>
+            </div>
+
+            <p>Low Stock</p>
+            <h3 id="lowStock">0</h3>
+            <span>Products need attention</span>
+          </div>
+
+        </div>
+
+        <!-- Dashboard Sections -->
+        <div class="dashboard-grid">
+
+          <!-- Recent Orders -->
+          <section class="content-card">
+
+            <div class="card-heading">
+              <div>
+                <h3>Recent Orders</h3>
+                <p>Latest customer orders</p>
+              </div>
+
+              <a href="orders.html">View all</a>
+            </div>
+
+            <div id="recentOrders">
+              <p class="empty-state">
+                Loading orders...
+              </p>
+            </div>
+
+          </section>
+
+          <!-- Top Products -->
+          <section class="content-card">
+
+            <div class="card-heading">
+              <div>
+                <h3>Top Selling Products</h3>
+                <p>Best performing products</p>
+              </div>
+            </div>
+
+            <div id="topProducts">
+              <p class="empty-state">
+                Loading products...
+              </p>
+            </div>
+
+          </section>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+</body>
+</html>

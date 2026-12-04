@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Manage StockFlow inventory and stock adjustments">
+  <title>StockFlow | Inventory</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script src="js/storage.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/inventory.js" defer></script>
+</head>
+
+<body>
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="boxes"></i>
+        </div>
+        <h2>StockFlow</h2>
+      </div>
+
+      <nav class="sidebar-menu">
+        <p class="menu-label">MAIN MENU</p>
+
+        <a href="index.html" class="nav-link">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="products.html" class="nav-link">
+          <i data-lucide="package"></i>
+          <span>Products</span>
+        </a>
+
+        <a href="inventory.html" class="nav-link active">
+          <i data-lucide="boxes"></i>
+          <span>Inventory</span>
+        </a>
+
+        <a href="orders.html" class="nav-link">
+          <i data-lucide="shopping-cart"></i>
+          <span>Orders</span>
+        </a>
+
+        <p class="menu-label">MANAGEMENT</p>
+
+        <a href="activity.html" class="nav-link">
+          <i data-lucide="history"></i>
+          <span>Activity Log</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="avatar">A</div>
+          <div>
+            <h4>Admin User</h4>
+            <span>Administrator</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <header class="topbar">
+        <div>
+          <h1>Inventory</h1>
+          <p>Monitor and manage your stock levels.</p>
+        </div>
+
+        <button class="icon-button" id="themeToggle"
+          aria-label="Toggle dark mode">
+          <i data-lucide="moon"></i>
+        </button>
+      </header>
+
+      <section class="dashboard-content">
+
+        <div class="products-heading">
+          <div>
+            <h2>Inventory Overview</h2>
+            <p>Track stock levels and manage inventory adjustments.</p>
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="product-summary inventory-summary">
+
+          <div class="summary-card">
+            <span>Total Products</span>
+            <h3 id="inventoryTotal">0</h3>
+          </div>
+
+          <div class="summary-card">
+            <span>In Stock</span>
+            <h3 id="inventoryInStock">0</h3>
+          </div>
+
+          <div class="summary-card warning-summary">
+            <span>Low Stock</span>
+            <h3 id="inventoryLowStock">0</h3>
+          </div>
+
+          <div class="summary-card danger-summary">
+            <span>Out of Stock</span>
+            <h3 id="inventoryOutStock">0</h3>
+          </div>
+
+        </div>
+
+        <!-- Inventory Alerts -->
+        <div id="inventoryAlerts"></div>
+
+        <!-- Search and Filter -->
+        <div class="filter-card">
+
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input
+              type="search"
+              id="inventorySearch"
+              placeholder="Search product name or SKU..."
+            >
+          </div>
+
+          <select id="inventoryStatus">
+            <option value="">All Stock Status</option>
+            <option value="In Stock">In Stock</option>
+            <option value="Low Stock">Low Stock</option>
+            <option value="Out of Stock">Out of Stock</option>
+          </select>
+
+        </div>
+
+        <!-- Inventory Table -->
+        <section class="content-card inventory-table-card">
+
+          <div class="card-heading">
+            <div>
+              <h3>Current Inventory</h3>
+              <p id="inventoryResultCount">All products</p>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="product-table">
+
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>SKU</th>
+                  <th>Current Stock</th>
+                  <th>Low Stock Threshold</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="inventoryTableBody">
+                <tr>
+                  <td colspan="6" class="empty-state">
+                    Loading inventory...
+                  </td>
+                </tr>
+              </tbody>
+
+            </table>
+          </div>
+
+        </section>
+
+        <!-- Stock History -->
+        <section class="content-card history-card">
+
+          <div class="card-heading">
+            <div>
+              <h3>Stock Adjustment History</h3>
+              <p>Track all inventory changes.</p>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="product-table">
+
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Product</th>
+                  <th>Type</th>
+                  <th>Quantity</th>
+                  <th>Previous Stock</th>
+                  <th>New Stock</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+
+              <tbody id="stockHistoryBody">
+                <tr>
+                  <td colspan="7" class="empty-state">
+                    No stock adjustments yet.
+                  </td>
+                </tr>
+              </tbody>
+
+            </table>
+          </div>
+
+        </section>
+
+      </section>
+    </main>
+  </div>
+
+
+  <!-- Stock Adjustment Modal -->
+  <div class="modal-overlay" id="stockModal">
+
+    <div class="modal-card">
+
+      <div class="modal-heading">
+        <div>
+          <h2>Adjust Stock</h2>
+          <p id="adjustProductName">Update product quantity.</p>
+        </div>
+
+        <button class="close-btn" id="closeStockModal"
+          type="button" aria-label="Close">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="stockForm">
+
+        <input type="hidden" id="adjustProductId">
+
+        <div class="form-group">
+          <label>Current Stock</label>
+          <input type="number" id="currentStock" disabled>
+        </div>
+
+        <div class="form-group inventory-form-spacing">
+          <label for="adjustmentType">Adjustment Type *</label>
+
+          <select id="adjustmentType" required>
+            <option value="increase">Increase Stock</option>
+            <option value="decrease">Decrease Stock</option>
+          </select>
+        </div>
+
+        <div class="form-group inventory-form-spacing">
+          <label for="adjustQuantity">Quantity *</label>
+
+          <input
+            type="number"
+            id="adjustQuantity"
+            min="1"
+            step="1"
+            placeholder="Enter quantity"
+            required
+          >
+        </div>
+
+        <div class="form-group inventory-form-spacing">
+          <label for="adjustReason">Reason *</label>
+
+          <select id="adjustReason" required>
+            <option value="">Select reason</option>
+            <option value="New purchase">New purchase</option>
+            <option value="Returned goods">Returned goods</option>
+            <option value="Damaged goods">Damaged goods</option>
+            <option value="Stock correction">Stock correction</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn"
+            id="cancelStockModal">
+            Cancel
+          </button>
+
+          <button type="submit" class="primary-btn">
+            Save Adjustment
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Threshold Modal -->
+  <div class="modal-overlay" id="thresholdModal">
+
+    <div class="modal-card">
+
+      <div class="modal-heading">
+        <div>
+          <h2>Update Low Stock Threshold</h2>
+          <p id="thresholdProductName">Configure stock alert level.</p>
+        </div>
+
+        <button class="close-btn" id="closeThresholdModal"
+          type="button" aria-label="Close">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="thresholdForm">
+
+        <input type="hidden" id="thresholdProductId">
+
+        <div class="form-group">
+          <label for="newThreshold">Low Stock Threshold *</label>
+          <input
+            type="number"
+            id="newThreshold"
+            min="0"
+            step="1"
+            required
+          >
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn"
+            id="cancelThresholdModal">
+            Cancel
+          </button>
+
+          <button type="submit" class="primary-btn">
+            Update Threshold
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Manage StockFlow customer orders">
+  <title>Orders | StockFlow</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- JavaScript -->
+  <script src="js/storage.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/orders.js" defer></script>
+</head>
+
+<body>
+
+  <div class="app-layout">
+
+ 
+<!-- Sidebar -->
+<aside class="sidebar">
+
+  <div class="brand">
+    <div class="brand-icon">
+      <i data-lucide="boxes"></i>
+    </div>
+    <h2>StockFlow</h2>
+  </div>
+
+  <nav class="sidebar-menu">
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a href="index.html" class="nav-link">
+      <i data-lucide="layout-dashboard"></i>
+      <span>Dashboard</span>
+    </a>
+
+    <a href="products.html" class="nav-link">
+      <i data-lucide="package"></i>
+      <span>Products</span>
+    </a>
+
+    <a href="inventory.html" class="nav-link">
+      <i data-lucide="boxes"></i>
+      <span>Inventory</span>
+    </a>
+
+    <a href="orders.html" class="nav-link active">
+      <i data-lucide="shopping-cart"></i>
+      <span>Orders</span>
+    </a>
+
+    <p class="menu-label">MANAGEMENT</p>
+
+    <a href="activity.html" class="nav-link">
+      <i data-lucide="history"></i>
+      <span>Activity Log</span>
+    </a>
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-profile">
+      <div class="avatar">A</div>
+      <div>
+        <h4>Admin User</h4>
+        <span>Administrator</span>
+      </div>
+    </div>
+  </div>
+
+</aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Topbar -->
+      <header class="topbar">
+
+        <div>
+          <h2>Order Management</h2>
+          <p class="text-muted">
+            Manage customer orders and track progress.
+          </p>
+        </div>
+
+        <div class="topbar-actions">
+
+          <!-- Dark Mode Toggle -->
+          <button
+            class="icon-button"
+            id="themeToggle"
+            aria-label="Toggle dark mode"
+            title="Toggle dark mode"
+          >
+            <i data-lucide="moon"></i>
+          </button>
+
+          <!-- Export CSV -->
+          <button class="btn btn-secondary" id="exportOrdersCSV">
+            <i data-lucide="download"></i>
+            Export CSV
+          </button>
+
+          <!-- Create Order -->
+          <button class="btn btn-primary" id="openOrderModal">
+            <i data-lucide="plus"></i>
+            Create Order
+          </button>
+
+        </div>
+
+      </header>
+
+      <!-- Page Content -->
+      <section class="page-content">
+
+        <!-- Order Statistics -->
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <div class="stat-icon blue">
+              <i data-lucide="shopping-bag"></i>
+            </div>
+            <p>Total Orders</p>
+            <h3 id="totalOrders">0</h3>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon orange">
+              <i data-lucide="clock"></i>
+            </div>
+            <p>Pending</p>
+            <h3 id="pendingOrders">0</h3>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon green">
+              <i data-lucide="check-circle"></i>
+            </div>
+            <p>Completed</p>
+            <h3 id="completedOrders">0</h3>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon red">
+              <i data-lucide="x-circle"></i>
+            </div>
+            <p>Cancelled</p>
+            <h3 id="cancelledOrders">0</h3>
+          </article>
+
+        </div>
+
+        <!-- Order List -->
+        <section class="card table-card">
+
+          <div class="card-heading">
+            <div>
+              <h3>All Orders</h3>
+              <p class="text-muted">
+                View and manage customer orders.
+              </p>
+            </div>
+          </div>
+
+          <!-- Search and Filter -->
+          <div class="table-toolbar">
+
+            <div class="search-box">
+              <i data-lucide="search"></i>
+
+              <input
+                type="search"
+                id="orderSearch"
+                placeholder="Search order or customer..."
+              >
+            </div>
+
+            <select id="orderStatusFilter" class="form-control">
+              <option value="all">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Processing">Processing</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+
+          </div>
+
+          <!-- Orders Table -->
+          <div class="table-responsive">
+
+            <table class="data-table">
+
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Total Amount</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="ordersTableBody"></tbody>
+
+            </table>
+
+          </div>
+
+        </section>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Create Order Modal -->
+  <div class="modal-overlay" id="orderModal">
+
+    <div class="modal order-modal">
+
+      <div class="modal-header">
+
+        <div>
+          <h3>Create New Order</h3>
+          <p class="text-muted">
+            Enter customer and product details.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          id="closeOrderModal"
+        >
+          <i data-lucide="x"></i>
+        </button>
+
+      </div>
+
+      <form id="orderForm">
+
+        <div class="form-group">
+          <label for="customerName">Customer Name *</label>
+
+          <input
+            type="text"
+            id="customerName"
+            class="form-control"
+            placeholder="Enter customer name"
+            required
+            maxlength="80"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="customerEmail">Customer Email</label>
+
+          <input
+            type="email"
+            id="customerEmail"
+            class="form-control"
+            placeholder="customer@example.com"
+            maxlength="120"
+          >
+        </div>
+
+        <!-- Order Items -->
+        <div class="order-items-heading">
+
+          <h4>Order Items</h4>
+
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            id="addOrderItem"
+          >
+            <i data-lucide="plus"></i>
+            Add Product
+          </button>
+
+        </div>
+
+        <div id="orderItemsContainer"></div>
+
+        <!-- Order Total -->
+        <div class="order-total">
+          <span>Total Amount</span>
+          <strong id="orderTotal">৳0.00</strong>
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            id="cancelOrderModal"
+          >
+            Cancel
+          </button>
+
+          <button type="submit" class="btn btn-primary">
+            Create Order
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- Order Details Modal -->
+  <div class="modal-overlay" id="orderDetailsModal">
+
+    <div class="modal">
+
+      <div class="modal-header">
+
+        <div>
+          <h3>Order Details</h3>
+          <p class="text-muted" id="detailsOrderId"></p>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          id="closeDetailsModal"
+        >
+          <i data-lucide="x"></i>
+        </button>
+
+      </div>
+
+      <div id="orderDetailsContent"></div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>

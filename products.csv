@@ -1,0 +1,5 @@
+
+Name,SKU,Category,Price,Stock,LowStockThreshold
+Wireless Mouse,WM001,Electronics,850,25,5
+Mechanical Keyboard,MK001,Electronics,2500,15,3
+Office Chair,OC001,Furniture,5500,10,2

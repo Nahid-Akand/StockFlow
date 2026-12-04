@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Manage StockFlow products">
+  <title>StockFlow | Products</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script src="js/storage.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/products.js" defer></script>
+</head>
+
+<body>
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="boxes"></i>
+        </div>
+        <h2>StockFlow</h2>
+      </div>
+
+      <nav class="sidebar-menu">
+        <p class="menu-label">MAIN MENU</p>
+
+        <a href="index.html" class="nav-link">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="products.html" class="nav-link active">
+          <i data-lucide="package"></i>
+          <span>Products</span>
+        </a>
+
+        <a href="inventory.html" class="nav-link">
+          <i data-lucide="boxes"></i>
+          <span>Inventory</span>
+        </a>
+
+        <a href="orders.html" class="nav-link">
+          <i data-lucide="shopping-cart"></i>
+          <span>Orders</span>
+        </a>
+
+        <p class="menu-label">MANAGEMENT</p>
+
+        <a href="activity.html" class="nav-link">
+          <i data-lucide="history"></i>
+          <span>Activity Log</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="avatar">A</div>
+          <div>
+            <h4>Admin User</h4>
+            <span>Administrator</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+     <header class="topbar">
+  <div>
+    <h1>Products</h1>
+    <p>Manage your product catalog and information.</p>
+  </div>
+
+  <div class="topbar-actions">
+
+    <button
+      class="icon-button"
+      id="themeToggle"
+      aria-label="Toggle dark mode"
+      title="Toggle dark mode"
+    >
+      <i data-lucide="moon"></i>
+    </button>
+
+  </div>
+</header>
+
+      <section class="dashboard-content">
+
+        <!-- Page Heading -->
+     <div class="products-heading">
+  <div>
+    <h2>All Products</h2>
+    <p>View and manage all your products.</p>
+  </div>
+
+  <div class="topbar-actions">
+    <button class="secondary-btn" id="importProductsCSV">
+      <i data-lucide="upload"></i>
+      Import CSV
+    </button>
+
+    <input
+      type="file"
+      id="productCSVFile"
+      accept=".csv,text/csv"
+      hidden
+    >
+
+    <button class="primary-btn" id="addProductBtn">
+      <i data-lucide="plus"></i>
+      Add Product
+    </button>
+  </div>
+</div>
+
+        <!-- Product Summary -->
+        <div class="product-summary">
+          <div class="summary-card">
+            <span>Total Products</span>
+            <h3 id="productCount">0</h3>
+          </div>
+
+          <div class="summary-card">
+            <span>Low Stock</span>
+            <h3 id="productLowStock">0</h3>
+          </div>
+
+          <div class="summary-card">
+            <span>Out of Stock</span>
+            <h3 id="productOutOfStock">0</h3>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-card">
+
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input
+              type="search"
+              id="productSearch"
+              placeholder="Search by product name or SKU..."
+            >
+          </div>
+
+          <select id="categoryFilter">
+            <option value="">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Furniture">Furniture</option>
+            <option value="Stationery">Stationery</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <select id="sortProducts">
+            <option value="newest">Newest First</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="stock-low">Stock: Low to High</option>
+            <option value="stock-high">Stock: High to Low</option>
+          </select>
+
+        </div>
+
+        <!-- Product Table -->
+        <div class="content-card product-table-card">
+
+          <div class="card-heading">
+            <div>
+              <h3>Product List</h3>
+              <p id="productResultCount">Showing all products</p>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="product-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>SKU</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="productTableBody">
+                <tr>
+                  <td colspan="7" class="empty-state">
+                    Loading products...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Add/Edit Product Modal -->
+  <div class="modal-overlay" id="productModal">
+
+    <div class="modal-card">
+
+      <div class="modal-heading">
+        <div>
+          <h2 id="modalTitle">Add New Product</h2>
+          <p>Enter the product information below.</p>
+        </div>
+
+        <button type="button" class="close-btn" id="closeModal"
+          aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="productForm">
+
+        <input type="hidden" id="productId">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="productName">Product Name *</label>
+            <input type="text" id="productName"
+              placeholder="Enter product name" required maxlength="80">
+          </div>
+
+          <div class="form-group">
+            <label for="productSku">SKU *</label>
+            <input type="text" id="productSku"
+              placeholder="Example: ELEC-004" required maxlength="30">
+          </div>
+
+          <div class="form-group">
+            <label for="productCategory">Category *</label>
+            <select id="productCategory" required>
+              <option value="">Select category</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Furniture">Furniture</option>
+              <option value="Stationery">Stationery</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="productPrice">Price (BDT) *</label>
+            <input type="number" id="productPrice"
+              placeholder="Enter price" min="0.01" step="0.01" required>
+          </div>
+
+          <div class="form-group">
+            <label for="productStock">Stock Quantity *</label>
+            <input type="number" id="productStock"
+              placeholder="Enter quantity" min="0" step="1" required>
+          </div>
+
+          <div class="form-group">
+            <label for="productThreshold">Low Stock Threshold *</label>
+            <input type="number" id="productThreshold"
+              placeholder="Example: 10" min="0" step="1" required>
+          </div>
+
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" id="cancelModal">
+            Cancel
+          </button>
+
+          <button type="submit" class="primary-btn" id="saveProductBtn">
+            Save Product
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
